@@ -1,12 +1,17 @@
 {
  "game": "Vale de Brasa",
- "version": "1.0.0",
+ "version": "1.0.1",
  "date": "2026-12-03",
  "launcher": {
   "version": "1.0.0",
   "url": "https://github.com/guiiok/vale-de-brasa-updates/releases/latest"
  },
  "news": [
+  {
+   "title": "Contas e jogo online",
+   "date": "03/12/2026",
+   "text": "Agora dá para jogar com os amigos num servidor próprio, com usuário e senha. Os personagens ficam guardados na conta, no servidor."
+  },
   {
    "title": "Bem-vindo ao Vale de Brasa",
    "date": "03/12/2026",
@@ -1536,8 +1541,8 @@
   },
   {
    "path": "index.html",
-   "size": 890313,
-   "sha256": "31cdcbaeabd1d0ab9e10f1fa60de32178613816f436ed7c25d15f68341e04120"
+   "size": 909947,
+   "sha256": "0d1d1c81a90403d80a15b5ca6552cbc28af7da3db5eec7e31949898de9de1882"
   },
   {
    "path": "three.min.js",
