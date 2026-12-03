@@ -1,12 +1,17 @@
 {
  "game": "Vale de Brasa",
- "version": "1.0.1",
+ "version": "1.0.2",
  "date": "2026-12-03",
  "launcher": {
   "version": "1.0.0",
   "url": "https://github.com/guiiok/vale-de-brasa-updates/releases/latest"
  },
  "news": [
+  {
+   "title": "Contas dos amigos",
+   "date": "03/12/2026",
+   "text": "Contas criadas pelo administrador. Cadastro aberto desligado."
+  },
   {
    "title": "Contas e jogo online",
    "date": "03/12/2026",
@@ -1541,8 +1546,8 @@
   },
   {
    "path": "index.html",
-   "size": 909947,
-   "sha256": "0d1d1c81a90403d80a15b5ca6552cbc28af7da3db5eec7e31949898de9de1882"
+   "size": 910860,
+   "sha256": "31bd1c92b86609a622d5ad703ca805cb0e51c9cece30c07da4641b65b8be9437"
   },
   {
    "path": "three.min.js",

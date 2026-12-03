@@ -221,7 +221,7 @@ function decodeSheet(src){return new Promise(res=>{const im=new Image();im.onloa
    Os personagens da conta ficam no servidor: ao entrar, são baixados; a cada save, são enviados. */
 const VDBACC = (() => {
   const SYNC = /^vdb-(chars|c-|armazem|keys-|dg-|legacy|bar-|psv-|tut|invdock)/;
-  const A = { user: null, token: null, http: null, ws: null, online: false };
+  const A = { user: null, token: null, http: null, ws: null, online: false, gm: false };
   const raw = { get: Storage.prototype.getItem, set: Storage.prototype.setItem, del: Storage.prototype.removeItem };
   const lsGet = (k) => { try { return raw.get.call(localStorage, k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { raw.set.call(localStorage, k, v); } catch (e) {} };
@@ -263,6 +263,7 @@ const VDBACC = (() => {
   async function adopt(user, token) {
     A.user = user; A.token = token; lsSet('vdb-acc-token', token); lsSet('vdb-acc-user', user);
     const d = await call('dados');
+    A.gm = !!d.gm;
     // servidor manda: limpa a cópia local desta conta e grava o que veio de lá
     const pre = 'vdbu:' + user.toLowerCase() + ':';
     const old = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) old.push(k); }
@@ -271,7 +272,7 @@ const VDBACC = (() => {
     intercept(); A.online = true;
     const b = document.createElement('div'); b.id = 'vdbAcc';
     b.style.cssText = 'position:fixed;right:8px;bottom:6px;z-index:9000;font:13px "Pixelify Sans",monospace;color:#e8dcc4;background:rgba(18,13,9,.8);border:1px solid #000;box-shadow:inset 0 0 0 1px #5a4630;padding:2px 8px;text-shadow:1px 1px 0 #000';
-    b.innerHTML = '● <span></span> <a href="#" style="color:#ffb070;margin-left:6px">sair</a>'; b.querySelector('span').textContent = user;
+    b.innerHTML = '● <span></span>' + (A.gm ? ' <b style="color:#ffb04a">[GM]</b>' : '') + ' <a href="#" style="color:#ffb070;margin-left:6px">sair</a>'; b.querySelector('span').textContent = user;
     b.querySelector('a').onclick = (e) => { e.preventDefault(); logout(); };
     (document.body ? Promise.resolve() : new Promise((r) => addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(b));
   }
@@ -305,6 +306,7 @@ const VDBACC = (() => {
     document.body.appendChild(w);
     const $ = (id) => w.querySelector('#' + id), msg = (t) => { $('vlM').textContent = t; };
     (remembered ? $('vlP') : $('vlU')).focus();
+    call('info').then((i) => { if (!i.registro) $('vlNew').style.display = 'none'; }).catch(() => {});
     const go = async (route) => {
       const u = $('vlU').value.trim(), p = $('vlP').value;
       if (!u || !p) return msg('Preencha usuário e senha.');
@@ -330,7 +332,7 @@ const VDBACC = (() => {
     form(A.http.replace(/^https?:\/\//, ''), start);
   }
   function logout() { const t = A.token; lsDel('vdb-acc-token'); flush(); if (t) call('sair', { method: 'POST' }).catch(() => {}); setTimeout(() => location.reload(), 300); }
-  return { gate, logout, get user() { return A.user; }, get token() { return A.token; }, get online() { return A.online; } };
+  return { gate, logout, get user() { return A.user; }, get token() { return A.token; }, get online() { return A.online; }, get gm() { return A.online && A.gm; } };
 })();
 /* ======================= MENU: SELEÇÃO E CRIAÇÃO DE PERSONAGEM ======================= */
 const STORE=(()=>{const mem={};return{
@@ -523,7 +525,7 @@ function __vdbTeardown(){const T=window.__vdbTrack;window.__vdbBootId=(window.__
  for(const [tg,t,f,o] of T.ls)try{tg.removeEventListener(t,f,o)}catch(e){}T.iv.forEach(clearInterval);T.to.forEach(clearTimeout);T.ls=[];T.iv=[];T.to=[];T.on=false;document.body.innerHTML=window.__vdbSnap}
 window.__vdbTravel=function(id){try{__vdbTeardown()}catch(e){location.reload();return}try{autoSet(null)}catch(e){}MENU.play(id)};
 
-function __boot(CFG){const BOOT_ID=__vdbBootPrep();const VDB_BUILD=1796338145;
+function __boot(CFG){const BOOT_ID=__vdbBootPrep();const VDB_BUILD=1796339309;
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('loading').textContent='Não foi possível carregar o motor 3D. Recarregue a página.';}
@@ -3574,7 +3576,7 @@ const gmw=document.createElement('div');gmw.id='gmw';gmw.className='pn';document
 if(!document.getElementById('gmCSS')){const st=document.createElement('style');st.id='gmCSS';st.textContent='#gmw{position:absolute;right:12px;top:64px;width:min(390px,94vw);max-height:78vh;overflow:auto;z-index:14;display:none}#gmw h4{margin:10px 0 4px;color:#e8c890;font-size:13px}#gmw .gr{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:3px 0}#gmw button{padding:3px 8px;font-size:12px}#gmw button.on{background:#5a7a3a;color:#fff}#gmw select{font:inherit;font-size:12px;background:#1a140e;color:#e8dcc0;border:1px solid #5a4a30;padding:2px;max-width:200px}#gmw .lbl{font-size:12px;color:#c8b48a;min-width:92px}#bGM{color:#ffb070}';document.head.appendChild(st)}
 const gmb=document.createElement('button');gmb.id='bGM';gmb.textContent='GM';gmb.title='Modo GM: ferramentas de teste (F8)';$('tools').appendChild(gmb);
 /* GM só para o dono do jogo (quem publicou). Fora do Claude (arquivo local de teste) fica liberado. */
-let GM_OK=!(window.claude&&typeof window.claude.use==='function');gmb.style.display=GM_OK?'':'none';
+let GM_OK=(typeof VDBACC!=='undefined'&&VDBACC.online)?VDBACC.gm:false;gmb.style.display=GM_OK?'':'none';
 (async()=>{if(GM_OK)return;try{const u=await window.claude.use('user');GM_OK=u?!!(await u.isOwner()):false}catch(e){GM_OK=false}gmb.style.display=GM_OK?'':'none';if(!GM_OK){gmw.style.display='none';for(const k in GM)GM[k]=false}})();
 let gmSel={slot:'',rar:2,map:MAPID,mob:'',cls:P.cls,adv:P.adv||''};
 function gmClsOpts(){return CLS_LIST.map(c=>'<option value="'+c+'"'+(gmSel.cls===c?' selected':'')+'>'+CLASSN[c]+'</option>').join('')}
@@ -5317,6 +5319,11 @@ function pzRefFx(){const t=performance.now()/1000,dt=Math.min(.1,t-(pzRefFx.t||t
  box.insertBefore(w,box.firstChild);
  $('pzSrvOk').onclick=()=>{const v=$('pzSrv').value.trim();try{v?localStorage.setItem('vdb-server',v):localStorage.removeItem('vdb-server')}catch(e){}log(v?'Conectando ao servidor '+v+'…':'Modo solo.','#ffd27a');setTimeout(()=>location.reload(),400)};
  $('pzSrvOff').onclick=()=>{try{localStorage.removeItem('vdb-server')}catch(e){}const u=new URL(location.href);u.searchParams.delete('server');location.replace(u.toString())}}}
+/* ---------- painel GM: só aparece para a conta com privilégio de GM ---------- */
+{const _ro3=renderOpt;renderOpt=function(msg){_ro3(msg);const box=opw.querySelector('.nb');if(!box||!GM_OK||box.querySelector('#pzGM')||!$('bGM'))return;
+ const w=document.createElement('div');w.innerHTML='<div class="orow"><span style="color:#ffb04a">Administrador (GM)</span><button id="pzGM" style="font:inherit">Abrir painel GM</button></div>';box.insertBefore(w,box.firstChild);
+ $('pzGM').onclick=()=>{$('bGM').click()}}}
+addEventListener('keydown',e=>{if(e.key==='F8'&&GM_OK&&$('bGM')&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();$('bGM').click()}},true);
 
 }
 }
