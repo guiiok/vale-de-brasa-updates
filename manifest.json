@@ -1,12 +1,17 @@
 {
  "game": "Vale de Brasa",
- "version": "1.0.2",
+ "version": "1.0.3",
  "date": "2026-12-03",
  "launcher": {
   "version": "1.0.0",
   "url": "https://github.com/guiiok/vale-de-brasa-updates/releases/latest"
  },
  "news": [
+  {
+   "title": "Jogar pelo link, sem VPN",
+   "date": "03/12/2026",
+   "text": "O servidor agora cria um link público: os amigos abrem no navegador e entram com usuário e senha, sem instalar nada."
+  },
   {
    "title": "Contas dos amigos",
    "date": "03/12/2026",
@@ -1546,8 +1551,8 @@
   },
   {
    "path": "index.html",
-   "size": 910860,
-   "sha256": "31bd1c92b86609a622d5ad703ca805cb0e51c9cece30c07da4641b65b8be9437"
+   "size": 911063,
+   "sha256": "55a17d303d3565b75a6220790a095425d456af21afb6f782bb5d7da24b7e7253"
   },
   {
    "path": "three.min.js",

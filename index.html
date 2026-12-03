@@ -216,6 +216,7 @@ function composeFrame(layers,W,H,fx,fy){const L0=layers.find(l=>l&&l.SW),KS=L0?M
   c.wg={x:gx/gn,y:gy/gn}}
  x.putImageData(img,0,0);c._lit=1;c._ks=KS;return c}
 function decodeSheet(src){return new Promise(res=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);res({data:x.getImageData(0,0,im.width,im.height).data,SW:im.width})};im.src=src})}
+function vdbNormSrv(v){v=String(v||'').trim().replace(/\/+$/,'');if(!v)return '';if(/^https?:\/\//.test(v))return v.replace(/^http/,'ws').replace(/\/ws$/,'')+'/ws';if(/^wss?:\/\//.test(v))return /\/ws$/.test(v)?v:v+'/ws';return 'ws://'+v+(/:\d+$/.test(v)?'':':7777')+'/ws'}
 /* ======================= CONTAS: login e senha no servidor do Vale de Brasa ======================= */
 /* Quando há um servidor configurado, o jogo pede login antes da seleção de personagem.
    Os personagens da conta ficam no servidor: ao entrar, são baixados; a cada save, são enviados. */
@@ -230,10 +231,10 @@ const VDBACC = (() => {
   function serverWs() {
     let v = '';
     try { const q = new URLSearchParams(location.search).get('server'); if (q) { lsSet('vdb-server', q); v = q; } } catch (e) {}
+    const same = /^https?:$/.test(location.protocol) && (window.VDB_SAME || location.port === '7777');
+    if (!v && same) return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
     if (!v) v = lsGet('vdb-server') || '';
-    if (!v && /^https?:$/.test(location.protocol) && location.port === '7777') v = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
-    if (v && !/^wss?:\/\//.test(v)) v = 'ws://' + v + (/:\d+$/.test(v) ? '' : ':7777') + '/ws';
-    return v;
+    return vdbNormSrv(v);
   }
 
   async function call(path, opt) {
@@ -525,7 +526,7 @@ function __vdbTeardown(){const T=window.__vdbTrack;window.__vdbBootId=(window.__
  for(const [tg,t,f,o] of T.ls)try{tg.removeEventListener(t,f,o)}catch(e){}T.iv.forEach(clearInterval);T.to.forEach(clearTimeout);T.ls=[];T.iv=[];T.to=[];T.on=false;document.body.innerHTML=window.__vdbSnap}
 window.__vdbTravel=function(id){try{__vdbTeardown()}catch(e){location.reload();return}try{autoSet(null)}catch(e){}MENU.play(id)};
 
-function __boot(CFG){const BOOT_ID=__vdbBootPrep();const VDB_BUILD=1796339309;
+function __boot(CFG){const BOOT_ID=__vdbBootPrep();const VDB_BUILD=1796340318;
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('loading').textContent='Não foi possível carregar o motor 3D. Recarregue a página.';}
@@ -2443,10 +2444,9 @@ function mkAdapterBC(ch){const bc=new BroadcastChannel(ch),me='t'+Math.random().
  setInterval(()=>{try{bc.postMessage({peer:me,p:mine})}catch(e){}const now=Date.now();for(const[k,v]of others)if(now-v.t>3500)others.delete(k)},100);addEventListener('pagehide',()=>{try{bc.postMessage({peer:me,bye:1})}catch(e){}});
  return{set:p=>{mine=Object.assign({},mine,p)},peers:()=>[{peer:me,presence:mine,isMe:true,sameTab:true},...others.values()],close:()=>{try{bc.postMessage({peer:me,bye:1});bc.close()}catch(e){}}}}
 /* servidor próprio (WebSocket): mesmo formato de presença do modo local, mas entre computadores */
-function vdbServerUrl(){try{const q=new URLSearchParams(location.search).get('server');if(q){localStorage.setItem('vdb-server',q);return q}}catch(e){}
- let v='';try{v=localStorage.getItem('vdb-server')||''}catch(e){}
- if(!v&&/^https?:$/.test(location.protocol)&&location.port==='7777')v=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
- if(v&&!/^wss?:\/\//.test(v))v='ws://'+v+(/:\d+$/.test(v)?'':':7777')+'/ws';return v}
+function vdbServerUrl(){try{const q=new URLSearchParams(location.search).get('server');if(q){localStorage.setItem('vdb-server',q);return vdbNormSrv(q)}}catch(e){}
+ if(/^https?:$/.test(location.protocol)&&(window.VDB_SAME||location.port==='7777'))return(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
+ let v='';try{v=localStorage.getItem('vdb-server')||''}catch(e){}return vdbNormSrv(v)}
 function mkAdapterWS(url,ch){const me='w'+Math.random().toString(36).slice(2,10);let mine={},open=false,ws=null,dead=false;const others=new Map();
  window.__vdbWS=window.__vdbWS||{};const key=ch.startsWith('vdb-lobby')?'lob':'map';try{window.__vdbWS[key]&&window.__vdbWS[key].close()}catch(e){}
  const connect=()=>{if(dead)return;try{ws=new WebSocket(url)}catch(e){setTimeout(connect,3000);return}
