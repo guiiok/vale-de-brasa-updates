@@ -1,6 +1,6 @@
 {
  "game": "Vale de Brasa",
- "version": "1.0.5",
+ "version": "1.0.6",
  "date": "2026-12-03",
  "launcher": {
   "version": "1.0.0",
@@ -8,9 +8,9 @@
  },
  "news": [
   {
-   "title": "Auréola nova",
+   "title": "Auréola e brilho da arma",
    "date": "03/12/2026",
-   "text": "Anel ou colar refinado (+5 ou mais) agora dá uma auréola pequena com duas asinhas sobre a cabeça. O anel troca de cor; quanto maior o refino, mais rápido."
+   "text": "Anel ou colar refinado (+5 ou mais) dá uma auréola sobre a cabeça que troca de cor. Arma refinada agora tem um brilho de luz em volta dela, na cor do refino (e as faíscas da arma voltaram a aparecer no lugar certo)."
   },
   {
    "title": "Mapas 4x maiores",
@@ -1561,8 +1561,8 @@
   },
   {
    "path": "index.html",
-   "size": 931200,
-   "sha256": "ba403a4b0f93e139f338984aaf5ba8f14abd25cb6cbef2f85849f9d87164902e"
+   "size": 932985,
+   "sha256": "194c641c94901a1e53e98fdea1a4521cf16d1f964319087806b9f02ec537add0"
   },
   {
    "path": "three.min.js",
