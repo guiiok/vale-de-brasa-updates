@@ -1,12 +1,17 @@
 {
  "game": "Vale de Brasa",
- "version": "1.0.3",
+ "version": "1.0.4",
  "date": "2026-12-03",
  "launcher": {
   "version": "1.0.0",
   "url": "https://github.com/guiiok/vale-de-brasa-updates/releases/latest"
  },
  "news": [
+  {
+   "title": "Mapas 4x maiores",
+   "date": "03/12/2026",
+   "text": "Bosque, Charco, Cânion e Picos ficaram muito maiores. Os monstros estão espalhados em zonas: os fracos na entrada e os fortes no fim, onde fica o portal para o próximo mapa. Novidades: acampamentos com baú, santuários com bênçãos, uma gruta com guardião em cada mapa e o evento da carga perdida. Auras: armadura refinada dá a aura no corpo, arma brilha só nela, anel e colar criam uma auréola colorida."
+  },
   {
    "title": "Jogar pelo link, sem VPN",
    "date": "03/12/2026",
@@ -1551,8 +1556,8 @@
   },
   {
    "path": "index.html",
-   "size": 911063,
-   "sha256": "55a17d303d3565b75a6220790a095425d456af21afb6f782bb5d7da24b7e7253"
+   "size": 932393,
+   "sha256": "161fb70daeddc117547142d6223382dfcc76f9f616e366f9d6e370435d980caf"
   },
   {
    "path": "three.min.js",
