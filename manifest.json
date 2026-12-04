@@ -1,12 +1,17 @@
 {
  "game": "Vale de Brasa",
- "version": "1.0.4",
+ "version": "1.0.5",
  "date": "2026-12-03",
  "launcher": {
   "version": "1.0.0",
   "url": "https://github.com/guiiok/vale-de-brasa-updates/releases/latest"
  },
  "news": [
+  {
+   "title": "Auréola nova",
+   "date": "03/12/2026",
+   "text": "Anel ou colar refinado (+5 ou mais) agora dá uma auréola pequena com duas asinhas sobre a cabeça. O anel troca de cor; quanto maior o refino, mais rápido."
+  },
   {
    "title": "Mapas 4x maiores",
    "date": "03/12/2026",
@@ -1556,8 +1561,8 @@
   },
   {
    "path": "index.html",
-   "size": 932393,
-   "sha256": "161fb70daeddc117547142d6223382dfcc76f9f616e366f9d6e370435d980caf"
+   "size": 931200,
+   "sha256": "ba403a4b0f93e139f338984aaf5ba8f14abd25cb6cbef2f85849f9d87164902e"
   },
   {
    "path": "three.min.js",

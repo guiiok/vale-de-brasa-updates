@@ -526,7 +526,7 @@ function __vdbTeardown(){const T=window.__vdbTrack;window.__vdbBootId=(window.__
  for(const [tg,t,f,o] of T.ls)try{tg.removeEventListener(t,f,o)}catch(e){}T.iv.forEach(clearInterval);T.to.forEach(clearTimeout);T.ls=[];T.iv=[];T.to=[];T.on=false;document.body.innerHTML=window.__vdbSnap}
 window.__vdbTravel=function(id){try{__vdbTeardown()}catch(e){location.reload();return}try{autoSet(null)}catch(e){}MENU.play(id)};
 
-function __boot(CFG){const BOOT_ID=__vdbBootPrep();const VDB_BUILD=1796346031;
+function __boot(CFG){const BOOT_ID=__vdbBootPrep();const VDB_BUILD=1796349460;
 {
 const $=id=>document.getElementById(id);
 if(!window.THREE){$('loading').textContent='Não foi possível carregar o motor 3D. Recarregue a página.';}
@@ -1704,7 +1704,7 @@ function drawEnt(e,alpha,t,dt,frozen){const r=e.r;const x=lerp(e.prev.x,e.pos.x,
  r.sp.position.set(x+ox,r.ry+sink,z+oz);r.sp.scale.set(sx,sy,1);r.sp.material.rotation=rot;r.sp.material.opacity=op;r.sh.position.set(x+fsx,H(x+fsx,z+fsz)+.04,z+fsz);r.sp.visible=r.sh.visible=true;
  const L=Math.max(light(x,z),e.kind==='m'?.6:.7);let cr=L,cg=L,cb=L;if(hasSt(e,'bleed')){const p=.75+Math.sin(t*10)*.25;cg*=p;cb*=p}if(hasSt(e,'slow')){cr*=.7;cg*=.85}if(hasSt(e,'poison')){cr*=.7;cb*=.6}if(hasSt(e,'frozen')){cr*=.55;cg*=.85;cb=Math.min(1,cb*1.25)}if(hasSt(e,'burn')){const p2=.8+Math.sin(t*14)*.2;cg*=p2;cb*=p2*.7}if(r.flash>0){cr=Math.min(1,L*1.2);cg=L*.35;cb=L*.3}r.sp.material.color.setRGB(cr,cg,cb);
  if(r.tele){if(e.state==='wind'&&!e.dead){r.tele.visible=true;const p=1-Math.max(0,e.stT)/e.d.atk.wind;pbDrape(r.tele,x,z,lerp(.25,e.d.atk.range+.2,p));r.tele.material.opacity=.45+p*.45}else r.tele.visible=false}
- if(pbLabel(e,r)){proj(r.sp.position,r.lb,r.h+.12);r.bar.style.width=Math.max(0,e.hp/(e.kind==='p'?e.maxhp:e.d.hp)*100)+'%'}}
+ if(pbLabel(e,r)){proj(r.sp.position,r.lb,r.h+.12+(e.pzHM&&e.pzHM.visible?.52:0));r.bar.style.width=Math.max(0,e.hp/(e.kind==='p'?e.maxhp:e.d.hp)*100)+'%'}}
 const tmp=new THREE.Vector3();
 function proj(p,el,dy){tmp.set(p.x,p.y+dy,p.z);tmp.project(camera);if(tmp.z>1){el.style.display='none';return}el.style.left=((tmp.x+1)/2*innerWidth)+'px';el.style.top=((1-tmp.y)/2*innerHeight)+'px'}
 function toScreen(x,y,z){tmp.set(x,y,z).project(camera);return{x:(tmp.x+1)/2*innerWidth,y:(1-tmp.y)/2*innerHeight}}
@@ -5349,32 +5349,25 @@ function pzRefFx(){const t=performance.now()/1000,dt=Math.min(.1,t-(pzRefFx.t||t
 {const _tf5=ppTagFx;ppTagFx=function(){_tf5();try{pzRefFx()}catch(e){}}}
 {const _gl=ghostLook;ghostLook=function(g,pr){const rf=(pr&&pr.rf)||{};g.pzRf=rf.armor||0;g.pzHalo=Math.max(rf.ring||0,rf.amulet||0);return _gl.apply(this,arguments)}}
 /* auréola: anel ou colar refinado (+5 ou mais) cria um halo sobre a cabeça que troca de cor; mais refino, mais brilho e mais rápido */
-const PZH_MAT=()=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
-function pzHaloMesh(){const g=new THREE.Group(),r1=new THREE.Mesh(new THREE.TorusGeometry(.24,.038,6,28),PZH_MAT());r1.rotation.x=Math.PI/2;g.add(r1);
- const r2=new THREE.Mesh(new THREE.TorusGeometry(.24,.07,6,28),PZH_MAT());r2.rotation.x=Math.PI/2;r2.material.opacity=.28;g.add(r2);
- const d=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:PZAURA,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}));d.rotation.x=-Math.PI/2;g.add(d);
- const r3=new THREE.Mesh(new THREE.TorusGeometry(.32,.016,5,32),PZH_MAT());r3.rotation.x=Math.PI/2;g.add(r3);g.userData={r1,r2,d,r3};scene.add(g);return g}
+/* auréola no estilo pixel: anel pequeno sobre a cabeça e duas asinhas brancas; o anel troca de cor (mais refino, mais rápido) */
+const PZH_TEX=(()=>{const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;return t};
+ const ring=mk(20,8,x=>{const P=(a,b,c)=>{x.fillStyle=c;x.fillRect(a,b,1,1)};for(let y=0;y<8;y++)for(let q=0;q<20;q++){const dx=(q+.5-10)/9.2,dy=(y+.5-4)/3.4,r=Math.hypot(dx,dy);if(r<=1&&r>=.55)P(q,y,dy<-.2?'#ffffff':dy<.35?'#e8e8e8':'#b8b8b8')}});
+ const W=['....oooo....','..oowwwwo...','.owwwwwwwo..','owwwwwwwwwo.','owwwgwwwwwwo','.owwwgwwgwwo','..ogwwogwwwo','...o..owwwo.','.......ooo..'];
+ const wg=fl=>mk(12,9,x=>{W.forEach((r,y)=>[...r].forEach((ch,q)=>{if(ch==='.')return;x.fillStyle=ch==='o'?'#5a5a6a':ch==='g'?'#c8c8d8':'#ffffff';x.fillRect(fl?q:11-q,y,1,1)}))}),wingR=wg(false),wingL=wg(true);
+ const glow=mk(16,16,x=>{for(let y=0;y<16;y++)for(let q=0;q<16;q++){const r=Math.hypot(q-7.5,(y-7.5)*2)/8;if(r<1){x.fillStyle='rgba(255,255,255,'+((1-r)*.7).toFixed(2)+')';x.fillRect(q,y,1,1)}}});return{ring,wingL,wingR,glow}})();
+function pzHaloMesh(){const g=new THREE.Group(),sm=(t,o)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial(Object.assign({map:t,transparent:true,depthWrite:false},o||{})));m.renderOrder=6;m._ppStatic=true;g.add(m);return m};
+ const gl=sm(PZH_TEX.glow,{blending:THREE.AdditiveBlending,opacity:.6});gl.scale.set(.5,.2,1);
+ const ring=sm(PZH_TEX.ring);ring.scale.set(.3,.12,1);
+ const wl=sm(PZH_TEX.wingL),wr=sm(PZH_TEX.wingR);wl.scale.set(.24,.18,1);wr.scale.set(.24,.18,1);wl.center.set(1,.3);wr.center.set(0,.3);
+ g.userData={gl,ring,wl,wr};scene.add(g);return g}
 const _pzHc=new THREE.Color();
 function pzHaloFx(t){const ents2=[[P,Math.max((P.eq&&P.eq.ring&&P.eq.ring.ref)||0,(P.eq&&P.eq.amulet&&P.eq.amulet.ref)||0)]];if(typeof ghosts!=='undefined')for(const g of ghosts.values())ents2.push([g,g.pzHalo||0]);
  for(const[e,hr]of ents2){const on=hr>=5&&e.r&&!e.dead&&e.r.sp&&e.r.sp.visible;if(!on){if(e.pzHM)e.pzHM.visible=false;continue}
-  const h=e.pzHM||(e.pzHM=pzHaloMesh());h.visible=true;const U=h.userData,sp=.08+(hr-5)*.05+(hr>=10?.25:0),hue=(t*sp+(e===P?0:.3))%1;
-  _pzHc.setHSL(hue,1,.62);U.r1.material.color.copy(_pzHc);U.r2.material.color.copy(_pzHc);U.d.material.color.copy(_pzHc);_pzHc.setHSL((hue+.5)%1,1,.7);U.r3.material.color.copy(_pzHc);
-  const pul=.85+.15*Math.sin(t*3.2);U.r2.material.opacity=(.3+(hr-5)*.06)*pul;U.d.material.opacity=(.3+(hr-5)*.06)*pul;U.r3.visible=hr>=8;U.r3.rotation.z=t*1.5;
-  const sc=1+(hr-5)*.05;h.scale.set(sc,sc,sc);h.position.set(e.r.rx,e.r.ry+(e.r.hy||1.98)+Math.sin(t*2.1)*.035,e.r.rz);h.rotation.y=t*.8;
-  if(hr>=7){e.pzHAcc=(e.pzHAcc||0)+.016*(hr-6)*3;while(e.pzHAcc>1){e.pzHAcc--;const a=Math.random()*6.283;emit(true,h.position.x+Math.cos(a)*.24*sc,h.position.y,h.position.z+Math.sin(a)*.24*sc,0,-.25-Math.random()*.3,0,.5+Math.random()*.4,.05,.02,_pzHc.getHex(),1,0,.5,0,-99,0)}}}}
-/* ---------- opção "Servidor online": endereço do servidor do Vale de Brasa (no seu PC ou de um amigo) ---------- */
-{const _ro2=renderOpt;renderOpt=function(msg){_ro2(msg);const box=opw.querySelector('.nb');if(!box||box.querySelector('#pzSrv'))return;let cur='';try{cur=localStorage.getItem('vdb-server')||''}catch(e){}
- const w=document.createElement('div');w.innerHTML='<div class="orow" style="flex-wrap:wrap;gap:4px"><span>Servidor online '+(NET.kind==='server'?(NET.wsOk?'<b style="color:#7ae07a">● conectado</b>':'<b style="color:#e0b04a">● conectando…</b>'):'<b style="color:#9a9aa4">● desligado</b>')+'</span>'+
-  '<input id="pzSrv" placeholder="ex.: 26.12.34.56 ou meupc.ddns.net" value="'+cur.replace(/"/g,'')+'" style="flex:1;min-width:180px;font:inherit;padding:2px 4px;background:#0c0c10;color:#eee;border:1px solid #55555f">'+
-  '<button id="pzSrvOk" style="font:inherit">Conectar</button><button id="pzSrvOff" style="font:inherit">Jogar solo</button></div>';
- box.insertBefore(w,box.firstChild);
- $('pzSrvOk').onclick=()=>{const v=$('pzSrv').value.trim();try{v?localStorage.setItem('vdb-server',v):localStorage.removeItem('vdb-server')}catch(e){}log(v?'Conectando ao servidor '+v+'…':'Modo solo.','#ffd27a');setTimeout(()=>location.reload(),400)};
- $('pzSrvOff').onclick=()=>{try{localStorage.removeItem('vdb-server')}catch(e){}const u=new URL(location.href);u.searchParams.delete('server');location.replace(u.toString())}}}
-/* ---------- painel GM: só aparece para a conta com privilégio de GM ---------- */
-{const _ro3=renderOpt;renderOpt=function(msg){_ro3(msg);const box=opw.querySelector('.nb');if(!box||!GM_OK||box.querySelector('#pzGM')||!$('bGM'))return;
- const w=document.createElement('div');w.innerHTML='<div class="orow"><span style="color:#ffb04a">Administrador (GM)</span><button id="pzGM" style="font:inherit">Abrir painel GM</button></div>';box.insertBefore(w,box.firstChild);
- $('pzGM').onclick=()=>{$('bGM').click()}}}
-addEventListener('keydown',e=>{if(e.key==='F8'&&GM_OK&&$('bGM')&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){e.preventDefault();$('bGM').click()}},true);
+  const h=e.pzHM||(e.pzHM=pzHaloMesh());h.visible=true;const U=h.userData,sp=.05+(hr-5)*.04+(hr>=10?.2:0),hue=(.12+t*sp+(e===P?0:.3))%1;
+  _pzHc.setHSL(hue,.95,.62);U.ring.material.color.copy(_pzHc);U.gl.material.color.copy(_pzHc);U.gl.material.opacity=(.35+(hr-5)*.07)*(.8+.2*Math.sin(t*3));
+  const fl=Math.sin(t*(hr>=8?7:5));U.wl.material.rotation=-.12*fl;U.wr.material.rotation=.12*fl;U.wl.position.set(-.07,0,0);U.wr.position.set(.07,0,0);
+  h.position.set(e.r.sp.position.x,e.r.sp.position.y+e.r.h+.4+Math.sin(t*2.2)*.025,e.r.sp.position.z);
+  if(hr>=8){e.pzHAcc=(e.pzHAcc||0)+.016*(hr-7)*2;while(e.pzHAcc>1){e.pzHAcc--;const a=Math.random()*6.283;emit(true,h.position.x+Math.cos(a)*.14,h.position.y,h.position.z+Math.sin(a)*.05,0,-.2-Math.random()*.2,0,.45+Math.random()*.3,.04,.015,_pzHc.getHex(),1,0,.5,0,-99,0)}}}}
 {const _dg=dropGhost;dropGhost=function(peer){const g=ghosts.get(peer);if(g&&g.pzHM){scene.remove(g.pzHM);g.pzHM=null}return _dg(peer)}}
 /* ======================= MUNDO: MAPAS GRANDES, ZONAS, ACAMPAMENTOS, SANTUÁRIOS, GRUTAS E EVENTOS ======================= */
 const PM_FIELD=!!(PB&&PB.t&&BIOMES[MAPID]),PM_HOST=()=>!NETC;
